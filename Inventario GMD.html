@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Inventario de Productos</title>
+  <!-- Estilos movidos a styles.css -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <h1>Inventario de Productos</h1>
+
+  <div class="paneles">
+    <div class="formulario">
+      <h3>Agregar nuevo producto</h3>
+      <label>Sección:
+        <select id="seccion">
+          <option value="piedras">Piedras</option>
+          <option value="pulseras">Pulseras</option>
+          <option value="combinaciones">Combinaciones</option>
+          <option value="cristaleria">Cristalería</option>
+          <option value="hilos">Pulsera de hilos tejidos</option>
+        </select>
+      </label>
+      <label>Código: <input type="text" id="codigo"></label>
+      <label>Nombre: <input type="text" id="nombre"></label>
+      <label>Precio: <input type="number" id="precio"></label>
+      <label>Cantidad: <input type="number" id="cantidad"></label>
+      <button onclick="agregarProducto()">Agregar</button>
+    </div>
+
+    <div class="busqueda">
+      <h3>Buscar producto</h3>
+      <label>Sección:
+        <select id="buscarSeccion">
+          <option value="piedras">Piedras</option>
+          <option value="pulseras">Pulseras</option>
+          <option value="combinaciones">Combinaciones</option>
+          <option value="cristaleria">Cristalería</option>
+          <option value="hilos">Pulsera de hilos tejidos</option>
+        </select>
+      </label>
+      <label>Nombre o Código: <input type="text" id="buscarTexto"></label>
+      <button onclick="buscarProducto()">Buscar</button>
+      <button onclick="resetBusqueda()">Mostrar todos</button>
+    </div>
+  </div>
+
+  <!-- Secciones -->
+  <h2>Piedras</h2>
+  <table id="tabla-piedras">
+    <tr><th>Código</th><th>Nombre</th><th>Precio</th><th>Cantidad</th><th>Vendidos</th><th>Restantes</th><th>Acción</th></tr>
+  </table>
+
+  <h2>Pulseras</h2>
+  <table id="tabla-pulseras">
+    <tr><th>Código</th><th>Nombre</th><th>Precio</th><th>Cantidad</th><th>Vendidos</th><th>Restantes</th><th>Acción</th></tr>
+  </table>
+
+  <h2>Combinaciones</h2>
+  <table id="tabla-combinaciones">
+    <tr><th>Código</th><th>Nombre</th><th>Precio</th><th>Cantidad</th><th>Vendidos</th><th>Restantes</th><th>Acción</th></tr>
+  </table>
+
+  <h2>Cristalería</h2>
+  <table id="tabla-cristaleria">
+    <tr><th>Código</th><th>Nombre</th><th>Precio</th><th>Cantidad</th><th>Vendidos</th><th>Restantes</th><th>Acción</th></tr>
+  </table>
+
+  <h2>Pulsera de hilos tejidos</h2>
+  <table id="tabla-hilos">
+    <tr><th>Código</th><th>Nombre</th><th>Precio</th><th>Cantidad</th><th>Vendidos</th><th>Restantes</th><th>Acción</th></tr>
+  </table>
+
+  <h2>Historial de eliminados</h2>
+<button id="toggleBtn" onclick="toggleHistorial()">Mostrar historial</button>
+<ul id="historial" style="display:none;"></ul>
+
+<script>
+  let inventario = JSON.parse(localStorage.getItem("inventario")) || {
+    piedras: [], pulseras: [], combinaciones: [], cristaleria: [], hilos: []
+  };
+  let historialEliminados = JSON.parse(localStorage.getItem("historialEliminados")) || [];
+
+  window.onload = () => {
+    for (let seccion in inventario) {
+      inventario[seccion].forEach(prod => agregarFila(seccion, prod));
+    }
+    renderHistorial();
+  };
+
+  function guardarDatos() {
+    localStorage.setItem("inventario", JSON.stringify(inventario));
+    localStorage.setItem("historialEliminados", JSON.stringify(historialEliminados));
+  }
+
+  function agregarProducto() {
+    const seccion = document.getElementById("seccion").value;
+    const codigo = document.getElementById("codigo").value;
+    const nombre = document.getElementById("nombre").value;
+    const precio = document.getElementById("precio").value;
+    const cantidad = document.getElementById("cantidad").value;
+
+    if (!codigo || !nombre || !precio || !cantidad) {
+      alert("Por favor completa todos los campos");
+      return;
+    }
+
+    const producto = { codigo, nombre, precio, cantidad: parseInt(cantidad), vendidos: 0 };
+    inventario[seccion].push(producto);
+    guardarDatos();
+    agregarFila(seccion, producto);
+  }
+
+  function agregarFila(seccion, producto) {
+    const tabla = document.getElementById("tabla-" + seccion);
+    const fila = tabla.insertRow();
+
+    fila.innerHTML = `
+      <td>${producto.codigo}</td>
+      <td>${producto.nombre}</td>
+      <td>$<span>${producto.precio}</span></td>
+      <td><input type="number" value="${producto.cantidad}" min="0" onchange="actualizarRestantesFila(this)"></td>
+      <td><input type="number" value="${producto.vendidos}" min="0" onchange="actualizarRestantesFila(this)"></td>
+      <td>${producto.cantidad - producto.vendidos}</td>
+      <td>
+        <button onclick="editarPrecio(this)">Editar</button>
+        <button onclick="eliminarFila(this, '${seccion}')">Eliminar</button>
+      </td>
+    `;
+  }
+
+  function actualizarRestantesFila(input) {
+    const fila = input.parentElement.parentElement;
+    const cantidad = parseInt(fila.cells[3].querySelector("input").value) || 0;
+    const vendidos = parseInt(fila.cells[4].querySelector("input").value) || 0;
+    const restantesCell = fila.cells[5];
+
+    if (vendidos > cantidad) {
+      alert("Los vendidos no pueden ser mayores que la cantidad total");
+      fila.cells[4].querySelector("input").value = cantidad;
+      restantesCell.innerText = 0;
+    } else {
+      restantesCell.innerText = cantidad - vendidos;
+    }
+    actualizarInventarioDesdeTabla();
+  }
+
+  function editarPrecio(boton) {
+    const fila = boton.parentElement.parentElement;
+    const precioCell = fila.cells[2].querySelector("span");
+    const nuevoPrecio = prompt("Nuevo precio:", precioCell.innerText);
+    if (nuevoPrecio !== null && !isNaN(nuevoPrecio)) {
+      precioCell.innerText = nuevoPrecio;
+      actualizarInventarioDesdeTabla();
+    }
+  }
+
+    function eliminarFila(boton, seccion) {
+    const fila = boton.parentElement.parentElement;
+    const codigo = fila.cells[0].innerText;
+    const nombre = fila.cells[1].innerText;
+
+    // Guardar en historial
+    historialEliminados.push({ codigo, nombre, seccion, fecha: new Date().toLocaleString() });
+    inventario[seccion] = inventario[seccion].filter(p => p.codigo !== codigo);
+    guardarDatos();
+    fila.remove();
+    renderHistorial();
+  }
+
+  function actualizarInventarioDesdeTabla() {
+    for (let seccion in inventario) {
+      const tabla = document.getElementById("tabla-" + seccion);
+      const filas = tabla.getElementsByTagName("tr");
+      inventario[seccion] = [];
+      for (let i = 1; i < filas.length; i++) {
+        const codigo = filas[i].cells[0].innerText;
+        const nombre = filas[i].cells[1].innerText;
+        const precio = filas[i].cells[2].querySelector("span").innerText;
+        const cantidad = parseInt(filas[i].cells[3].querySelector("input").value);
+        const vendidos = parseInt(filas[i].cells[4].querySelector("input").value);
+        inventario[seccion].push({ codigo, nombre, precio, cantidad, vendidos });
+      }
+    }
+    guardarDatos();
+  }
+
+  function buscarProducto() {
+    const seccion = document.getElementById("buscarSeccion").value;
+    const texto = document.getElementById("buscarTexto").value.toLowerCase();
+    const tabla = document.getElementById("tabla-" + seccion);
+    const filas = tabla.getElementsByTagName("tr");
+
+    let encontrado = false;
+
+    for (let i = 1; i < filas.length; i++) {
+      const codigo = filas[i].cells[0].innerText.toLowerCase();
+      const nombre = filas[i].cells[1].innerText.toLowerCase();
+
+      if (codigo.includes(texto) || nombre.includes(texto)) {
+        filas[i].style.display = "";
+        if (!encontrado) {
+          filas[i].scrollIntoView({ behavior: "smooth", block: "center" });
+          filas[i].style.backgroundColor = "#ffff99";
+          setTimeout(() => filas[i].style.backgroundColor = "", 2000);
+          encontrado = true;
+        }
+      } else {
+        filas[i].style.display = "none";
+      }
+    }
+
+    if (!encontrado) {
+      alert("No se encontró el producto en la sección seleccionada");
+    }
+  }
+
+  function resetBusqueda() {
+    const seccion = document.getElementById("buscarSeccion").value;
+    const tabla = document.getElementById("tabla-" + seccion);
+    const filas = tabla.getElementsByTagName("tr");
+
+    for (let i = 1; i < filas.length; i++) {
+      filas[i].style.display = "";
+      filas[i].style.backgroundColor = "";
+    }
+    document.getElementById("buscarTexto").value = "";
+  }
+
+  // Renderizar historial en la lista <ul>
+  function renderHistorial() {
+  const lista = document.getElementById("historial");
+  lista.innerHTML = "";
+  historialEliminados.forEach((item, index) => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      ${item.codigo} - ${item.nombre} (${item.seccion}) eliminado el ${item.fecha}
+      <button onclick="restaurarProducto(${index})">Restaurar</button>
+      <button onclick="eliminarDefinitivo(${index})">Eliminar</button>
+    `;
+    lista.appendChild(li);
+  });
+  }
+
+  // Restaurar producto desde historial
+  function restaurarProducto(index) {
+    const item = historialEliminados[index];
+    const producto = { codigo: item.codigo, nombre: item.nombre, precio: 0, cantidad: 0, vendidos: 0 };
+    inventario[item.seccion].push(producto);
+    historialEliminados.splice(index, 1);
+    guardarDatos();
+    agregarFila(item.seccion, producto);
+    renderHistorial();
+  }
+  function toggleHistorial() {
+  const lista = document.getElementById("historial");
+  const boton = document.getElementById("toggleBtn");
+  if (lista.style.display === "none") {
+    lista.style.display = "block";
+    boton.innerText = "Ocultar historial";
+  } else {
+    lista.style.display = "none";
+    boton.innerText = "Mostrar historial";
+  }
+}
+function eliminarDefinitivo(index) {
+  // Quitar el producto del historial
+  historialEliminados.splice(index, 1);
+  guardarDatos();
+  renderHistorial();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,253 @@
+/* ====== GMD Pulseras - Estilo Piedras de Colores ====== */
+body {
+  font-family: 'Arial', sans-serif;
+  margin: 0;
+  padding: 20px;
+  background: #f8f8f8; /* fondo claro neutro */
+  color: #333;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Título principal */
+h1 {
+  text-align: center;
+  font-size: 3em;
+  background: linear-gradient(to right, #8e44ad, #2ecc71, #e67e22, #3498db); 
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 40px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-bottom: 3px solid #8e44ad; /* amatista */
+  padding-bottom: 10px;
+}
+
+/* Subtítulos */
+h2 {
+  margin-top: 40px;
+  color: #2ecc71; /* jade */
+  text-align: center;
+  border-bottom: 2px solid #e67e22; /* citrino */
+  padding-bottom: 8px;
+  font-size: 1.8em;
+}
+
+h3 {
+  color: #3498db; /* turquesa */
+  text-align: center;
+  margin-bottom: 15px;
+}
+
+/* Paneles de formularios uno al lado del otro */
+.paneles {
+  display: flex;
+  justify-content: space-between;
+  width: 90%;
+  gap: 20px;
+}
+
+.formulario, .busqueda {
+  background: #fff;
+  border: 2px solid #8e44ad; /* amatista */
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  width: 48%; /* cada uno ocupa la mitad */
+  text-align: center;
+}
+
+.formulario label, .busqueda label {
+  display: inline-block;
+  margin: 10px;
+  font-weight: bold;
+  color: #2c3e50; /* gris ónix */
+}
+
+.formulario input, .formulario select,
+.busqueda input, .busqueda select {
+  padding: 8px 12px;
+  border: 1px solid #3498db; /* turquesa */
+  border-radius: 8px;
+  text-align: center;
+  min-width: 120px;
+  background: #fdfdfd;
+  color: #333;
+}
+
+.formulario button, .busqueda button {
+  background: #e67e22; /* citrino */
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: 0.3s;
+  margin-top: 10px;
+}
+.formulario button:hover, .busqueda button:hover {
+  background: #2ecc71; /* jade */
+  color: #fff;
+  border: 1px solid #27ae60;
+}
+
+/* Botón de historial */
+#toggleBtn {
+  background: #8e44ad; /* amatista */
+  color: #fff;
+  border: none;
+  padding: 10px 25px;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: 0.3s;
+  margin: 15px 0;
+  font-weight: bold;
+}
+#toggleBtn:hover {
+  background: #3498db; /* turquesa */
+  border: 1px solid #2980b9;
+}
+
+/* Tablas */
+table {
+  border-collapse: collapse;
+  width: 90%;
+  margin: 20px auto;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  text-align: center;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 12px 20px;
+  text-align: center;
+  vertical-align: middle;
+  font-weight: bold;
+  font-family: 'Arial', sans-serif;
+}
+
+th {
+  background: linear-gradient(to right, #8e44ad, #3498db); /* amatista y turquesa */
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+td {
+  font-size: 1em;
+  color: #2c3e50; /* ónix */
+}
+
+/* Botones dentro de tablas */
+td button {
+  background: #c0392b; /* granate */
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+td button:hover {
+  background: #8e44ad; /* amatista */
+}
+
+/* Inputs numéricos */
+input[type="number"] {
+  width: auto;
+  min-width: 60px;
+  border: 1px solid #2ecc71; /* jade */
+  border-radius: 8px;
+  text-align: center;
+  padding: 5px;
+  background: #fdfdfd;
+  color: #333;
+}
+
+/* Footer */
+footer {
+  text-align: center;
+  margin-top: 50px;
+  padding: 20px;
+  background: linear-gradient(to right, #8e44ad, #2ecc71, #e67e22, #3498db);
+  color: #fff;
+  font-weight: bold;
+  border-radius: 15px;
+  width: 90%;
+}
+
+footer span {
+  color: #fff;
+  font-size: 1.3em;
+  letter-spacing: 3px;
+}
+/* ====== Ajustes para pantallas pequeñas (teléfonos) ====== */
+@media (max-width: 768px) {
+  body {
+    padding: 10px;
+  }
+
+  /* Paneles: en móvil se apilan uno debajo del otro */
+  .paneles {
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .formulario, .busqueda {
+    width: 100%; /* ocupan todo el ancho en móvil */
+  }
+
+  /* Tablas: scroll horizontal si son muy grandes */
+  table {
+    width: 100%;
+    font-size: 0.9em;
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  th, td {
+    padding: 8px 10px;
+  }
+
+  /* Botón historial más grande y cómodo en móvil */
+  #toggleBtn {
+    width: 100%;
+    padding: 12px;
+    font-size: 1.1em;
+    border-radius: 12px;
+  }
+}
+/* Botón de eliminar dentro del historial */
+.btn-eliminar {
+  background: #c0392b; /* rojo granate */
+  color: #fff;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.3s;
+  margin-left: 8px;
+  font-weight: bold;
+}
+.btn-eliminar:hover {
+  background: #e74c3c; /* rojo más vivo */
+  border: 1px solid #922b21;
+}
+
+/* ====== Ajustes para pantallas pequeñas (teléfonos) ====== */
+@media (max-width: 768px) {
+  .btn-eliminar {
+    display: block;          /* ocupa toda la línea */
+    width: 100%;             /* ancho completo para fácil toque */
+    margin: 10px 0;          /* separación arriba y abajo */
+    padding: 12px;           /* más grande para el dedo */
+    font-size: 1.1em;        /* texto más legible */
+    border-radius: 15px;     /* bordes más suaves */
+  }
+}
